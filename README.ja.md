@@ -49,33 +49,40 @@ ailingo my_document.txt --target ja
 
 ### 詳細なセットアップ手順:
 
-#### 1. litellmのセットアップ:
+#### 1. 環境変数のセットアップ:
 
-このプログラムは、生成AIにアクセスするためにLiteLLMを使用しています。LiteLLMは、様々なプロバイダーと連携するように設計されています。使用する生成AIモデルのプロバイダーでアカウントを作成し、APIキーを取得してください。
-
-詳しいセットアップは、[LiteLLM](https://docs.litellm.ai/docs/providers)のドキュメントを参考にしてください。以下に、代表的なAPIキーの設定例を示します。
+生成AIのAPIにアクセスするための環境変数を設定してください。このプログラムは、OpenAI(GPT)、Gemini、Anthropicをネイティブにサポートしています。
 
 ```bash
-# デフォルト: OpenAI (gpt-4oなど)
+# デフォルト: OpenAI (gpt-4o, gpt-4-turbo, gpt-3.5-turbo など)
 export OPENAI_API_KEY="YOUR_OPENAI_API_KEY"
 
-# VertexAI (Geminiなど)
+# Gemini (gemini-1.5-pro, gemini-1.5-flash など)
+export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+
+# Anthropic (claude-3-opus-20240229, claude-3-sonnet-20240229, claude-3-haiku-20240307 など)
+export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
+```
+
+その他に、LiteLLMが対応しているモデルにも対応しています。LiteLLMは、様々なプロバイダーと連携するように設計されています。詳しいセットアップは、[LiteLLM](https://docs.litellm.ai/docs/providers)のドキュメントを参考にしてください。以下に、VertexAIの設定例を示します。
+
+```sh
+# VertexAI
 # gcloud auth application-default login を実行するか、GOOGLE_APPLICATION_CREDENTIALSを設定する
 export VERTEXAI_PROJECT="your-google-project-id"
 export VERTEXAI_LOCATION="us-central1"
-
-# Anthropic (haiku, opus, sonnetなど)
-export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
 ```
 
 #### 2. ailingoのインストール:
 
 ```bash
 pip install ailingo
-# VertexAI(Geminiなど)を使う場合
-pip install 'ailingo[google]'
-# AWS(Bedrock)を使う場合
-pip install 'ailingo[aws]'
+# Gemini を使う場合
+pip install 'ailingo[gemini]'
+# Anthropic を使う場合
+pip install 'ailingo[anthropic]'
+# LiteLLM を使う場合
+pip install 'ailingo[litellm]'
 # または、全ての依存をインストール
 pip install 'ailingo[all]'
 ```

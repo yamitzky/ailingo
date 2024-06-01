@@ -1,9 +1,11 @@
 from unittest.mock import MagicMock, call, patch
 
 import pytest
+
 from ailingo.file_manager import FileManager
 from ailingo.llm import LLM
 from ailingo.translator import Translator
+from ailingo.types import ResultText
 
 
 @pytest.fixture
@@ -51,22 +53,23 @@ def test_translate_new_file(translator: Translator, mock_file_manager, mock_llm)
         [
             {
                 "role": "system",
-                "content": "You are a translator that translates files. "
+                "content": "You are a translator who translates files.\n"
                 "Please translate the content of the file provided by the user.\n"
-                "Only output the translation result. Do not output any related comments and code blocks.\n"
+                "Only output the translation result without any related comments.\n"
                 "Please follow the information below for reference.\n"
                 "- Target language code: fr\n"
                 "- File extension: .txt",
             },
             {"role": "user", "content": "Hello, world!"},
         ],
+        response_model=ResultText,
     )
     mock_file_manager.save_text_file.assert_called_once_with(
         "test.fr.txt", "Bonjour, le monde!"
     )
 
 
-def translate_with_source(translator: Translator, mock_file_manager, mock_llm):
+def test_translate_with_source(translator: Translator, mock_file_manager, mock_llm):
     mock_file_manager.check_exists.return_value = False
     mock_file_manager.read_text_file.return_value = "Hello, world!"
     mock_file_manager.generate_path_by_pattern.return_value = "test.fr.txt"
@@ -84,16 +87,17 @@ def translate_with_source(translator: Translator, mock_file_manager, mock_llm):
         [
             {
                 "role": "system",
-                "content": "You are a translator that translates files. "
+                "content": "You are a translator who translates files.\n"
                 "Please translate the content of the file provided by the user.\n"
-                "Only output the translation result. Do not output any related comments and code blocks.\n"
+                "Only output the translation result without any related comments.\n"
                 "Please follow the information below for reference.\n"
                 "- Source language code: en\n"
                 "- Target language code: fr\n"
-                "- File extension: .txt\n",
+                "- File extension: .txt",
             },
             {"role": "user", "content": "Hello, world!"},
         ],
+        response_model=ResultText,
     )
     mock_file_manager.save_text_file.assert_called_once_with(
         "test.fr.txt", "Bonjour, le monde!"
@@ -140,9 +144,9 @@ def test_translate_overwrite(translator: Translator, mock_file_manager, mock_llm
         [
             {
                 "role": "system",
-                "content": "You are a translator that translates files. Please translate "
-                "the content of the file provided by the user.\n"
-                "Only output the translation result. Do not output any related comments and code blocks.\n"
+                "content": "You are a translator who translates files.\n"
+                "Please translate the content of the file provided by the user.\n"
+                "Only output the translation result without any related comments.\n"
                 "Please follow the information below for reference.\n"
                 "- Target language code: fr\n"
                 "- File extension: .txt\n"
@@ -153,6 +157,7 @@ def test_translate_overwrite(translator: Translator, mock_file_manager, mock_llm
             },
             {"role": "user", "content": "Hello, world!"},
         ],
+        response_model=ResultText,
     )
     mock_file_manager.save_text_file.assert_called_once_with(
         "test.fr.txt", "Bonjour, le monde!"
@@ -217,9 +222,9 @@ def test_translate_with_request(translator: Translator, mock_file_manager, mock_
         [
             {
                 "role": "system",
-                "content": "You are a translator that translates files. "
+                "content": "You are a translator who translates files.\n"
                 "Please translate the content of the file provided by the user.\n"
-                "Only output the translation result. Do not output any related comments and code blocks.\n"
+                "Only output the translation result without any related comments.\n"
                 "Please follow the information below for reference.\n"
                 "- Target language code: fr\n"
                 "- File extension: .txt\n"
@@ -227,6 +232,7 @@ def test_translate_with_request(translator: Translator, mock_file_manager, mock_
             },
             {"role": "user", "content": "Hello, world!"},
         ],
+        response_model=ResultText,
     )
     mock_file_manager.save_text_file.assert_called_once_with(
         "test.fr.txt", "Bonjour, world!"
@@ -245,10 +251,10 @@ def test_rewrite(translator: Translator, mock_file_manager, mock_llm):
             {
                 "role": "system",
                 "content": "You are a writer who rewrites text.\n"
-                "Please rewrite the provided text to make it more natural without changing the original meaning.\n"
+                "Please rewrite the text that the user provides to make it more natural without changing the original meaning.\n"
                 "As a native speaker, correct any spelling, grammar, or terminology errors.\n"
-                "Only output the result. Do not output any related comments and code blocks.\n"
-                "Never translate. Don't change the language. Please respect the original language.\n"
+                "Only output the rewritten result. Do not output any related comments.\n"
+                "Never translate. Use the original language. Please respect the original language. Do not translate.\n"
                 "Please follow the information below for reference.\n"
                 "- File extension: .txt\n"
                 "Also, some content has been previously translated. "
@@ -258,6 +264,7 @@ def test_rewrite(translator: Translator, mock_file_manager, mock_llm):
             },
             {"role": "user", "content": "Hello, world!"},
         ],
+        response_model=ResultText,
     )
     mock_file_manager.save_text_file.assert_called_once_with(
         "test.txt", "HELLO, WORLD!"

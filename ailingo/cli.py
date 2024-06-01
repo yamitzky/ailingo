@@ -1,14 +1,15 @@
 import logging
-from logging import getLogger
 import os
 import subprocess
 import tempfile
+from logging import getLogger
 
 import typer
-from ailingo.translator import DEFAULT_OUTPUT_PATTERN, Translator
-from ailingo.utils import setup_logger
 from rich import print
 from rich.console import Console
+
+from ailingo.translator import DEFAULT_OUTPUT_PATTERN, Translator
+from ailingo.utils import setup_logger
 
 app = typer.Typer()
 
@@ -76,8 +77,6 @@ def translate(
     else:
         target_languages = []
 
-    translator = Translator(model_name=model_name)
-
     # validate arguments
     if edit and file_paths:
         raise typer.BadParameter(
@@ -87,6 +86,8 @@ def translate(
         raise typer.BadParameter(
             "Multiple target languages cannot be specified in edit mode."
         )
+
+    translator = Translator(model_name=model_name)
 
     # edit mode
     if edit:

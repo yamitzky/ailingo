@@ -1,11 +1,13 @@
-from pathlib import Path
 from logging import getLogger
+from pathlib import Path
 
-from ailingo.file_manager import FileManager
-from ailingo.llm import LLM
 from rich import print
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.prompt import Confirm
+
+from ailingo.file_manager import FileManager
+from ailingo.llm import LLM
+from ailingo.types import ResultText
 
 logger = getLogger(__name__)
 
@@ -164,18 +166,18 @@ class Translator:
 
         if target_language:
             base_prompt = (
-                "You are a translator that translates files. "
+                "You are a translator who translates files.\n"
                 "Please translate the content of the file provided by the user.\n"
-                "Only output the translation result. Do not output any related comments and code blocks.\n"
+                "Only output the translation result without any related comments.\n"
                 "Please follow the information below for reference.\n"
             )
         else:
             base_prompt = (
                 "You are a writer who rewrites text.\n"
-                "Please rewrite the provided text to make it more natural without changing the original meaning.\n"
+                "Please rewrite the text that the user provides to make it more natural without changing the original meaning.\n"
                 "As a native speaker, correct any spelling, grammar, or terminology errors.\n"
-                "Only output the result. Do not output any related comments and code blocks.\n"
-                "Never translate. Don't change the language. Please respect the original language.\n"
+                "Only output the rewritten result. Do not output any related comments.\n"
+                "Never translate. Use the original language. Please respect the original language. Do not translate.\n"
                 "Please follow the information below for reference.\n"
             )
         prompt = base_prompt + "\n".join(hints)
@@ -187,5 +189,6 @@ class Translator:
                 {"role": "system", "content": prompt},
                 {"role": "user", "content": text},
             ],
+            response_model=ResultText,
         )
         return response

@@ -1,28 +1,73 @@
-from typing import Iterator, cast
+import os
+from logging import getLogger
+from typing import Any, Iterable, TypeVar
 
-import litellm
+import instructor
+from openai.types.chat import ChatCompletionMessageParam
+from pydantic import BaseModel
+
+T = TypeVar("T", bound=BaseModel | Iterable[Any])
+logger = getLogger(__name__)
 
 
 class LLM:
     model_name: str
+    client: instructor.Instructor
+    _model_set: bool
 
     def __init__(self, model_name: str) -> None:
         self.model_name = model_name
+        self._model_set = False
 
-    def _completion(self, model: str, prompt: str | list[dict]):
+        if model_name.startswith("gpt"):
+            from openai import OpenAI
+
+            logger.debug("Using OpenAI")
+            self.client = instructor.from_openai(OpenAI())
+        elif model_name.startswith("claude"):
+            from anthropic import Anthropic
+
+            logger.debug("Using Anthropic")
+            self.client = instructor.from_anthropic(Anthropic())
+        elif model_name.startswith("gemini"):
+            import google.generativeai as genai
+
+            logger.debug("Using Gemini")
+            genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+            self._model_set = True
+            self.client = instructor.from_gemini(
+                genai.GenerativeModel(model_name=model_name),
+                mode=instructor.Mode.GEMINI_JSON,
+            )
+        else:
+            from litellm import completion
+
+            logger.debug("Using litellm")
+            self.client = instructor.from_litellm(
+                completion, mode=instructor.Mode.MD_JSON
+            )
+
+    def completion(
+        self,
+        prompt: list[ChatCompletionMessageParam] | str,
+        response_model: type[T] = str,
+    ) -> T:
         if isinstance(prompt, str):
-            messages = [{"content": prompt, "role": "user"}]
+            messages: list[ChatCompletionMessageParam] = [
+                {"content": prompt, "role": "user"}
+            ]
         else:
             messages = prompt
-        response = litellm.completion(model=model, messages=messages, stream=True)
-        return (cast(litellm.ModelResponse, chunk) for chunk in response)
 
-    def completion(self, prompt: str | list[dict]) -> str:
-        chunks = self._completion(self.model_name, prompt)
-        response = litellm.stream_chunk_builder(list(chunks))
-        return response.choices[0].message.content  # type: ignore
-
-    def iter_completion(self, prompt: str | list[dict]) -> Iterator[str]:
-        chunks = self._completion(self.model_name, prompt)
-        for chunk in chunks:
-            yield chunk.choices[0].delta.content  # type: ignore
+        if self._model_set:
+            # Gemini has a different API, do not pass model
+            return self.client.messages.create(
+                messages=messages,
+                response_model=response_model,
+            )
+        else:
+            return self.client.messages.create(
+                model=self.model_name,
+                messages=messages,
+                response_model=response_model,
+            )

@@ -1,9 +1,10 @@
 import logging
 from unittest.mock import MagicMock, call, patch
 
+from typer.testing import CliRunner
+
 from ailingo.cli import app
 from ailingo.translator import Translator
-from typer.testing import CliRunner
 
 runner = CliRunner()
 
