@@ -3,9 +3,10 @@ import subprocess
 import tempfile
 
 import typer
-from ailingo.translator import DEFAULT_OUTPUT_PATTERN, Translator
 from rich import print
 from rich.console import Console
+
+from ailingo.translator import DEFAULT_OUTPUT_PATTERN, Translator
 
 app = typer.Typer()
 
@@ -56,6 +57,9 @@ def translate(
     quiet: bool = typer.Option(
         False, "-q", "--quiet", help="Suppress all output messages."
     ),
+    parallel: bool = typer.Option(
+        False, "-p", "--parallel", help="Translate files in parallel."
+    ),
 ) -> None:
     """
     Translates the specified files.
@@ -64,8 +68,6 @@ def translate(
         target_languages = target_languages_str.split(",")
     else:
         target_languages = []
-
-    translator = Translator(model_name=model_name)
 
     # validate arguments
     if edit and file_paths:
@@ -76,6 +78,8 @@ def translate(
         raise typer.BadParameter(
             "Multiple target languages cannot be specified in edit mode."
         )
+
+    translator = Translator(model_name=model_name)
 
     # edit mode
     if edit:

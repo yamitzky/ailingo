@@ -1,6 +1,4 @@
-
-
-# ailingo：使用生成式 AI (LLM) 的本地文件翻译 CLI 工具
+# ailingo：一款使用生成式 AI (LLM) 进行本地文件翻译的 CLI 工具
 
 **ailingo** 是一款使用生成式 AI 将本地文件翻译成各种语言的命令行界面 (CLI) 工具。
 
@@ -21,7 +19,7 @@
   <a href="./README.es.md">Español</a>
 </p>
 
-NOTICE: 本文档是使用ailingo自动生成的。
+注意：本文件由 ailingo 自动生成。
 
 ## 概述
 

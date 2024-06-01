@@ -1,4 +1,4 @@
-# ailingo：基於生成式 AI (LLM) 的本地檔案翻譯 CLI 工具
+# ailingo：使用生成式 AI (LLM) 的本地檔案翻譯 CLI 工具
 
 **ailingo** 是一款使用生成式 AI 將本地檔案翻譯成各種語言的命令列介面 (CLI) 工具。
 
@@ -15,25 +15,25 @@
   <a href="./README.md">English</a> |
   <a href="./README.ja.md">日本語</a> |
   <a href="./README.zh-CN.md">简体中文</a> |
-  <a href="./README.zh-TW.md">繁体中文</a> |
+  <a href="./README.zh-TW.md">繁體中文</a> |
   <a href="./README.es.md">Español</a>
 </p>
 
-NOTICE: 本文件是使用Ailingo自動生成的。
+NOTICE: 本文件是使用 Ailingo 自動生成的。
 
 ## 概述
 
-專為開發人員、翻譯人員和內容創作者設計，讓他們能夠有效地將檔案翻譯成多種語言。
+專為開發人員、翻譯人員和內容創作者設計，讓他們能夠有效率地將檔案翻譯成多種語言。
 
 **主要功能：**
 
-- **靈活的檔案處理：**可以一次翻譯多個檔案。
-- **廣泛的語言支援：**可以自由指定源語言和目標語言。
-- **生成式 AI 模型選擇：**可以從 ChatGPT、Gemini、Anthropic 等 litellm 支援的各種生成式 AI 模型中進行選擇。
-- **可自訂輸出：**可以控制已翻譯檔案的名稱和儲存位置。
-- **翻譯請求附加資訊：**可以附加翻譯的細微差別請求，例如非正式語氣。
-- **重寫模式：**可以透過拼寫/語法校正以相同語言重寫文字，或根據請求調整寫作風格。
-- **編輯器模式：**可以直接在編輯器中翻譯文字。
+- **靈活的檔案處理：** 可以一次翻譯多個檔案。
+- **廣泛的語言支援：** 可以自由指定翻譯來源和目標語言。
+- **生成式 AI 模型選擇：** 可以從 ChatGPT、Gemini、Anthropic 等 litellm 支援的各種生成式 AI 模型中進行選擇。
+- **可自訂輸出：** 可以控制已翻譯檔案的名稱和儲存位置。
+- **翻譯請求附加資訊：** 可以附加翻譯的細微差別請求，例如非正式語氣。
+- **重寫模式：** 可以透過拼寫/語法校正以相同語言重寫文字，或根據請求調整寫作風格。
+- **編輯器模式：** 可以直接在編輯器中翻譯文字。
 
 ## 安裝
 
@@ -98,13 +98,13 @@ ailingo my_document.txt --target ja
 
 這會將 `my_document.txt` 翻譯成日文，並儲存為 `my_document.ja.txt`。預設情況下，檔案會儲存在相同的資料夾中，格式為 `{stem}.{target}{suffix}`。
 
-### 透過指定源語言來推斷檔名：
+### 透過指定翻譯來源語言來推斷檔名：
 
 ```bash
 ailingo /path/to/en/my_document.txt --source en --target ja
 ```
 
-這會將 `my_document.txt` 翻譯成日文，並儲存為 `/path/to/ja/my_document.txt`。如果檔名或目錄名稱包含源語言代碼，此功能會將其替換為目標語言代碼。
+這會將 `my_document.txt` 翻譯成日文，並儲存為 `/path/to/ja/my_document.txt`。如果檔名或目錄名稱包含翻譯來源語言代碼，此功能會將其替換為目標語言代碼。
 
 - 範例：`document.en.txt` → `document.ja.txt`
 - 範例：`locales/en/LC_MESSAGES/message.po` → `locales/ja/LC_MESSAGES/message.po`
@@ -184,7 +184,7 @@ ailingo /path/to/en/my_document.txt --target ja --output "{parents[1]}/{target}/
 | `{parent}`  | 輸入檔案的父目錄                                       | str         | `/path/to`                 |
 | `{parents}` | 輸入檔案的父目錄清單                                 | list[str]  | `['/path/to', '/path']`      |
 | `{target}` | 目標語言                                              | str         | `ja`                        |
-| `{source}` | 源語言（如果已指定）                                 | Optional[str] | `en`                        |
+| `{source}` | 翻譯來源語言（如果已指定）                                 | Optional[str] | `en`                        |
 
 如需其他變數，請參閱 [Pathlib](https://docs.python.org/3/library/pathlib.html#methods-and-properties) 文件。
 

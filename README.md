@@ -62,7 +62,7 @@ This program uses LiteLLM to access generative AI. LiteLLM is designed to work w
 Please refer to the [LiteLLM documentation](https://docs.litellm.ai/docs/providers) for detailed setup instructions. Here are some examples of setting up typical API keys:
 
 ```bash
-# Default: OpenAI (gpt-4o, etc.)
+# Default: OpenAI (gpt-4, etc.)
 export OPENAI_API_KEY="YOUR_OPENAI_API_KEY"
 
 # VertexAI (Gemini, etc.)
@@ -70,7 +70,7 @@ export OPENAI_API_KEY="YOUR_OPENAI_API_KEY"
 export VERTEXAI_PROJECT="your-google-project-id"
 export VERTEXAI_LOCATION="us-central1"
 
-# Anthropic (haiku, opus, sonnet, etc.)
+# Anthropic (claude-2, etc.)
 export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
 ```
 
@@ -158,10 +158,10 @@ Other options can be used in combination:
 ### Specifying the Generative AI Model:
 
 ```bash
-ailingo my_document.txt --target de --model gemini-1.5-pro
+ailingo my_document.txt --target de --model claude-2
 ```
 
-This will translate `my_document.txt` into German using Google Gemini Pro.
+This will translate `my_document.txt` into German using Anthropic Claude-2.
 
 ### Customizing the output file name:
 
