@@ -1,7 +1,7 @@
 import logging
 from logging import getLogger
 from pathlib import Path
-from typing import Annotated, Optional, cast
+from typing import Annotated, Literal, Optional, cast
 
 import typer
 from rich.console import Console
@@ -19,6 +19,9 @@ app = typer.Typer()
 
 err_console = Console(stderr=True)
 logger = getLogger(__name__)
+
+
+MODE = Literal["edit", "url", "file", "rewrite"]
 
 
 def _comma_separated_list_callback(value: str) -> list[str]:
@@ -130,8 +133,6 @@ def translate(
         file_paths = []
     target_languages = cast(list[str], _target_languages)
 
-    translator = Translator(model_name=model_name)
-
     # validate arguments
     _validate(
         edit=edit,
@@ -140,27 +141,42 @@ def translate(
         url=url,
     )
 
-    console_output: ConsoleOutputSource | None = None
     if edit:
-        logger.debug("Edit mode enabled.")
-        input_sources: list[InputSource] = [EditorInputSource(dryrun=dryrun)]
+        mode = "edit"
+    elif url:
+        mode = "url"
+    elif file_paths:
+        mode = "file"
+    else:
+        mode = "rewrite"
+    logger.debug(f"{mode.capitalize()} mode enabled.")
+
+    translator = Translator(model_name=model_name)
+
+    input_sources = get_input_sources(mode, file_paths, url, dryrun, quiet)
+    output_sources = get_output_sources(mode, file_paths, url, dryrun, quiet)
+
+    if mode == "url" and not request:
+        request = "Original text is extracted from a website. Convert it to markdown."
+
+    console_output: ConsoleOutputSource | None = None
+    if mode == "edit":
+        # logger.debug("Edit mode enabled.")
+        # input_sources: list[InputSource] = [EditorInputSource(dryrun=dryrun)]
         if not output_pattern:
             console_output = ConsoleOutputSource()
     elif url:
-        logger.debug("URL mode enabled.")
-        input_sources = [UrlInputSource(url, quiet=quiet, dryrun=dryrun)]
+        # logger.debug("URL mode enabled.")
+        # input_sources = [UrlInputSource(url, quiet=quiet, dryrun=dryrun)]
         if not output_pattern:
             console_output = ConsoleOutputSource(markdown=True)
-        if not request:
-            request = (
-                "Original text is extracted from a website. Convert it to markdown."
-            )
     else:
-        input_sources = [FileInputSource(path) for path in file_paths]
-        if target_languages:
-            logger.debug("Normal mode enabled.")
-        else:
-            logger.debug("Rewrite mode enabled.")
+        # input_sources = [FileInputSource(path) for path in file_paths]
+        pass
+        # if target_languages:
+        #     logger.debug("Normal mode enabled.")
+        # else:
+        #     logger.debug("Rewrite mode enabled.")
 
     for input_source in input_sources:
         for target_language in target_languages or [None]:
@@ -193,6 +209,22 @@ def translate(
                 request=request,
                 quiet=quiet,
             )
+
+
+def get_input_sources(
+    mode: MODE, file_paths: list[Path], url: str | None, dryrun: bool, quiet: bool
+) -> list[InputSource]:
+    if mode == "edit":
+        return [EditorInputSource(dryrun=dryrun)]
+    elif mode == "url":
+        return [UrlInputSource(url or "", quiet=quiet, dryrun=dryrun)]
+    return [FileInputSource(path) for path in file_paths]
+
+
+def get_output_sources(
+    mode: MODE, file_paths: list[Path], url: str | None, dryrun: bool, quiet: bool
+) -> list[OutputSource]:
+    if 
 
 
 if __name__ == "__main__":
