@@ -80,6 +80,7 @@ def _get_output_sources(
     target_language: str | None,
 ) -> OutputSource:
     if output_pattern:
+        print(output_pattern)
         return FileOutputSource.from_pattern(
             input_source.path,
             output_pattern,
